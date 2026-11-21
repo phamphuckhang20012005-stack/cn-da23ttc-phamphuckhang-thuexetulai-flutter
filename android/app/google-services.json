@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1003009255970",
+    "project_id": "dacn-appthuexe",
+    "storage_bucket": "dacn-appthuexe.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1003009255970:android:4f44aed4cfae56551f787b",
+        "android_client_info": {
+          "package_name": "com.phamphuckhang.app_thue_xe"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCnv8hqY1uw_Vc7XHRUO49e-pM3zNpj0c4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
