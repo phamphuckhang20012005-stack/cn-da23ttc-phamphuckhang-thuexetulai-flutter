@@ -1,18 +1,18 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'core/theme/app_theme.dart';
+import 'loi/giao_dien/giao_dien_ung_dung.dart';
 import 'firebase_options.dart';
-import 'presentation/providers/auth_provider.dart';
-import 'presentation/screens/admin/admin_bookings_dashboard.dart';
-import 'presentation/screens/admin/admin_home_screen.dart';
-import 'presentation/screens/admin/admin_tracking_screen.dart';
-import 'presentation/screens/admin/admin_vehicles_screen.dart';
-import 'presentation/screens/auth/login_screen.dart';
-import 'presentation/screens/customer/customer_bookings_screen.dart';
-import 'presentation/screens/customer/customer_home_screen.dart';
-import 'presentation/screens/customer/customer_profile_screen.dart';
-import 'presentation/screens/customer/vehicle_list_screen.dart';
+import 'giao_dien/quan_ly_trang_thai/bo_quan_ly_xac_thuc.dart';
+import 'giao_dien/man_hinh/quan_tri/man_hinh_don_thue_thong_ke_quan_tri.dart';
+import 'giao_dien/man_hinh/quan_tri/man_hinh_trang_chu_quan_tri.dart';
+import 'giao_dien/man_hinh/quan_tri/man_hinh_theo_doi_gps_quan_tri.dart';
+import 'giao_dien/man_hinh/quan_tri/man_hinh_doi_xe_quan_tri.dart';
+import 'giao_dien/man_hinh/xac_thuc/man_hinh_dang_nhap.dart';
+import 'giao_dien/man_hinh/khach_hang/man_hinh_chuyen_thue_khach.dart';
+import 'giao_dien/man_hinh/khach_hang/man_hinh_trang_chu_khach.dart';
+import 'giao_dien/man_hinh/khach_hang/man_hinh_ho_so_khach.dart';
+import 'giao_dien/man_hinh/khach_hang/man_hinh_tim_xe.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -22,78 +22,78 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => BoQuanLyXacThuc()),
       ],
-      child: const MyApp(),
+      child: const UngDungDriveVN(),
     ),
   );
 }
 
-class MyApp extends StatelessWidget {
-  const MyApp({super.key});
+class UngDungDriveVN extends StatelessWidget {
+  const UngDungDriveVN({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'DriveVN · Thuê Xe Tự Lái',
-      theme: AppTheme.lightTheme,
-      home: const AuthGate(),
+      theme: GiaoDienUngDung.lightTheme,
+      home: const CongXacThuc(),
     );
   }
 }
 
-class AuthGate extends StatelessWidget {
-  const AuthGate({super.key});
+class CongXacThuc extends StatelessWidget {
+  const CongXacThuc({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final auth = context.watch<AuthProvider>();
+    final auth = context.watch<BoQuanLyXacThuc>();
 
-    if (auth.isLoading) {
+    if (auth.dangTai) {
       return const Scaffold(
         body: Center(child: CircularProgressIndicator()),
       );
     }
-    if (auth.currentUser == null) {
-      return const LoginScreen();
+    if (auth.nguoiDungHienTai == null) {
+      return const ManHinhDangNhap();
     }
-    if (auth.currentUser!.isAdmin) {
-      return const AdminShell();
+    if (auth.nguoiDungHienTai!.laQuanTri) {
+      return const KhungQuanTri();
     }
-    return const CustomerShell();
+    return const KhungKhachHang();
   }
 }
 
-class CustomerShell extends StatefulWidget {
-  const CustomerShell({super.key});
+class KhungKhachHang extends StatefulWidget {
+  const KhungKhachHang({super.key});
 
   @override
-  State<CustomerShell> createState() => _CustomerShellState();
+  State<KhungKhachHang> createState() => _CustomerShellState();
 }
 
-class _CustomerShellState extends State<CustomerShell> {
+class _CustomerShellState extends State<KhungKhachHang> {
   int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      CustomerHomeScreen(
+      ManHinhTrangChuKhach(
         onOpenExplore: () => setState(() => _tab = 1),
         onOpenBookings: () => setState(() => _tab = 2),
       ),
-      ExploreVehiclesScreen(
+      ManHinhTimXe(
         onBack: () => setState(() => _tab = 0),
       ),
-      const CustomerBookingsScreen(),
-      const CustomerProfileScreen(),
+      const ManHinhChuyenThueKhach(),
+      const ManHinhHoSoKhach(),
     ];
 
     return Scaffold(
       body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.border)),
+          border: Border(top: BorderSide(color: MauSacUngDung.border)),
         ),
         child: NavigationBar(
           selectedIndex: _tab,
@@ -126,31 +126,31 @@ class _CustomerShellState extends State<CustomerShell> {
   }
 }
 
-class AdminShell extends StatefulWidget {
-  const AdminShell({super.key});
+class KhungQuanTri extends StatefulWidget {
+  const KhungQuanTri({super.key});
 
   @override
-  State<AdminShell> createState() => _AdminShellState();
+  State<KhungQuanTri> createState() => _AdminShellState();
 }
 
-class _AdminShellState extends State<AdminShell> {
+class _AdminShellState extends State<KhungQuanTri> {
   int _tab = 0;
 
   @override
   Widget build(BuildContext context) {
     final pages = [
-      AdminHomeScreen(onSwitchTab: (i) => setState(() => _tab = i)),
-      const AdminVehiclesScreen(),
-      const AdminTrackingScreen(),
-      const AdminBookingsScreen(),
-      const AdminDashboardScreen(),
+      ManHinhTrangChuQuanTri(onSwitchTab: (i) => setState(() => _tab = i)),
+      const ManHinhDoiXeQuanTri(),
+      const ManHinhTheoDoiGpsQuanTri(),
+      const ManHinhDonThueQuanTri(),
+      const ManHinhThongKeQuanTri(),
     ];
 
     return Scaffold(
       body: IndexedStack(index: _tab, children: pages),
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: AppColors.border)),
+          border: Border(top: BorderSide(color: MauSacUngDung.border)),
         ),
         child: NavigationBar(
           selectedIndex: _tab,
